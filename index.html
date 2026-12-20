@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Bookshelf</title>
+<meta name="claude:search" content="A pixel-art virtual bookshelf app mockup. Add books with a cover image that gets pixelated and a page count; spine thickness follows page count. Customize spine color, text color and pixel font, track pages read, and mark books finished with a gold ribbon and star. Retro 8-bit look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5c1226">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bookshelf">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#e9dcc3;--ink:#2a1d14;--card:#fff4dc;--wood:#a3683a;--wood2:#6e4322;--line:#c9b793;--gold:#ffc61a;--back:#3a2415;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1424;--ink:#f3e9d2;--card:#2a2038;--wood:#7a4a28;--wood2:#4a2c16;--line:#4a3d63}}
+:root[data-theme="dark"]{--bg:#1a1424;--ink:#f3e9d2;--card:#2a2038;--wood:#7a4a28;--wood2:#4a2c16;--line:#4a3d63}
+*{box-sizing:border-box;border-radius:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#5c1226;color:#f6e6d2;font-family:'VT323','Courier New',monospace;font-size:20px}
+.app{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font:400 18px 'Press Start 2P',monospace;margin:0;line-height:1.4;text-shadow:3px 3px 0 var(--gold)}
+.btn{font:400 11px 'Press Start 2P',monospace;background:var(--ink);color:var(--bg);border:0;padding:10px 12px;cursor:pointer;box-shadow:4px 4px 0 var(--wood)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--wood)}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),4px 4px 0 var(--wood)}
+.btn.gold{background:var(--gold);color:#2a1d14}
+.stats{margin:14px 0 22px;display:flex;gap:10px;align-items:center;font-size:22px}
+.bar{flex:1;height:18px;background:var(--card);box-shadow:inset 0 0 0 3px var(--ink);padding:3px}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,#e0a800 8px 10px);transition:width .4s steps(8)}
+#shelf{position:relative;margin-top:26px;background:var(--back) repeating-linear-gradient(90deg,transparent 0 40px,rgba(0,0,0,.18) 40px 42px);padding:20px 18px 0;border:14px solid var(--wood);border-top-width:24px;box-shadow:0 0 0 4px var(--wood2),10px 10px 0 4px rgba(0,0,0,.35),inset 8px 0 0 rgba(0,0,0,.3),inset -8px 0 0 rgba(0,0,0,.3)}
+#shelf::before{content:"LIBRARY";position:absolute;top:-38px;left:50%;transform:translateX(-50%);background:#e8b923;color:#2a1d14;font:400 9px 'Press Start 2P',monospace;padding:6px 12px;box-shadow:0 0 0 3px #2a1d14;z-index:2}
+.row{display:flex;align-items:flex-end;gap:3px;padding:0 12px;min-height:222px;border-bottom:16px solid var(--wood);box-shadow:0 4px 0 var(--wood2),0 4px 0 4px rgba(0,0,0,.4);margin-bottom:28px}
+@media(max-width:480px){#shelf{padding:14px 6px 0;border-width:8px;border-top-width:20px}.row{padding:0 6px}}
+.book{position:relative;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s steps(2);image-rendering:pixelated;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% 100%,0 100%);box-shadow:inset 4px 0 0 rgba(255,255,255,.25),inset -4px 0 0 rgba(0,0,0,.3),inset 0 -4px 0 rgba(0,0,0,.3)}
+.book:hover{transform:translateY(-12px)}
+.book span{writing-mode:vertical-rl;max-height:86%;overflow:hidden;white-space:nowrap;text-overflow:clip;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.book .prog{position:absolute;left:4px;right:4px;bottom:4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
+.book.done::before{content:"";position:absolute;top:0;right:22%;width:8px;height:32px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{background:#fff0a0}}
+.book.done::after{content:"★";position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:var(--gold);font:400 14px 'Press Start 2P';text-shadow:2px 2px 0 #2a1d14}
+.empty{opacity:.75;font-size:18px}
+dialog{border:0;background:var(--card);color:var(--ink);width:min(440px,94vw);padding:0;max-height:92vh;box-shadow:0 0 0 4px var(--ink),8px 8px 0 4px var(--wood)}
+dialog::backdrop{background:rgba(10,5,20,.65)}
+.sheet{padding:18px;display:grid;gap:12px}
+.top{display:flex;gap:14px}
+.cover{width:96px;height:144px;background:var(--line);background-size:100% 100%;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;font-size:16px;text-align:center;padding:6px;box-shadow:0 0 0 4px var(--ink),6px 6px 0 4px var(--wood2);cursor:pointer;flex:none;position:relative}
+.cover.done::after{content:"CLEAR!";position:absolute;top:8px;right:-14px;background:var(--gold);color:#2a1d14;font:400 9px 'Press Start 2P';padding:4px 6px;box-shadow:0 0 0 3px #2a1d14}
+label{font-size:18px;display:grid;gap:4px}
+input,select{font:inherit;font-size:20px;padding:6px 8px;border:0;box-shadow:inset 0 0 0 3px var(--ink);background:var(--bg);color:var(--ink);width:100%}
+input[type=color]{padding:2px;height:38px}
+input[type=range]{padding:0;box-shadow:none;accent-color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:26px;height:26px;border:0;cursor:pointer;box-shadow:0 0 0 3px var(--ink)}
+.acts{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.preview{height:80px;display:flex;align-items:flex-end;justify-content:center;border-bottom:8px solid var(--wood)}
+.pop{position:fixed;inset:0;pointer-events:none;display:none;align-items:center;justify-content:center;z-index:99;flex-direction:column;gap:14px}
+.pop.on{display:flex;animation:pop 1.6s steps(12) forwards}
+.pop b{font:400 20px 'Press Start 2P';color:var(--gold);text-shadow:4px 4px 0 #2a1d14}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>MY<br>BOOKSHELF</h1><button class="btn" id="add">+ ADD</button></header>
+<div class="stats"><span id="cnt"></span><div class="bar"><i id="fill"></i></div></div>
+<div id="shelf"></div>
+<p class="empty">Tap a book to open it. Gold ribbon + ★ = finished.</p>
+</div>
+
+<dialog id="dlg"><div class="sheet">
+<div class="top">
+<div class="cover" id="cov"></div>
+<div style="flex:1;display:grid;gap:8px"><label>Title<input id="t"></label><label>Author<input id="a"></label></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="g2"><label>Total pages<input id="p" type="number" min="20" max="1500"></label><label>Font<select id="f"></select></label></div>
+<div class="g2"><label>Spine color<input id="c" type="color"></label><label>Text color<input id="tc" type="color"></label></div>
+<div class="sw" id="sw"></div>
+<label>Pages read: <b id="rv"></b><input id="r" type="range" min="0"></label>
+<div class="preview" id="pv"></div>
+<div class="acts"><button class="btn alt" id="del">DEL</button><button class="btn gold" id="fin">FINISH</button><button class="btn" id="close">OK</button></div>
+</div></dialog>
+<div class="pop" id="pop"><svg width="96" height="96" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#2a1d14" d="M5 0h2v1h1v3h4v1h-1v1h-1v1h-1v1h1v3h-1v1H3v-1H2V8h1V7H2V6H1V5H0V4h4V1h1z"/><path fill="#ffc61a" d="M5 1h2v3h4v1h-1v1H9v1H8v1h1v2H8v1H4v-1H3V8h1V7H3V6H2V5H1V4h4z"/></svg><b>BOOK CLEARED!</b></div>
+
+<script>
+const FONTS={"Press Start":["'Press Start 2P',monospace",8],"VT323":["VT323,monospace",20],"Silkscreen":["Silkscreen,monospace",12],"Pixelify":["'Pixelify Sans',monospace",15],"Jersey":["'Jersey 10',monospace",20],"Tiny5":["Tiny5,monospace",13]};
+const PAL=["#c9772b","#2f6b4f","#2a4b7c","#d9667a","#6b3a6e","#e6c24a","#8a4b3a","#2a2a3a"];
+const $=id=>document.getElementById(id);
+Object.keys(FONTS).forEach(k=>$('f').add(new Option(k,k)));
+PAL.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.onclick=()=>{$('c').value=c;upd()};$('sw').appendChild(b)});
+let books=[],cur=null;
+const seed=[{t:"Dune",a:"Frank Herbert",p:620,r:620,c:"#c9772b",tc:"#fff3dc",f:"Silkscreen",done:1},{t:"The Hobbit",a:"J.R.R. Tolkien",p:300,r:140,c:"#2f6b4f",tc:"#f4e7b8",f:"Pixelify"},{t:"Circe",a:"Madeline Miller",p:400,r:0,c:"#2a4b7c",tc:"#ffffff",f:"VT323"},{t:"Normal People",a:"Sally Rooney",p:270,r:270,c:"#d9667a",tc:"#2a1d14",f:"Tiny5",done:1},{t:"Pachinko",a:"Min Jin Lee",p:490,r:60,c:"#6b3a6e",tc:"#ffe9f4",f:"Press Start"},{t:"Klara and the Sun",a:"Kazuo Ishiguro",p:320,r:0,c:"#e6c24a",tc:"#2a1d14",f:"Jersey"}].map((b,i)=>({...b,id:i+1}));
+try{const s=localStorage.getItem('pxshelf');books=s?JSON.parse(s):seed}catch(e){books=seed}
+function save(){try{localStorage.setItem('pxshelf',JSON.stringify(books))}catch(e){}}
+const W=b=>Math.round(Math.min(96,Math.max(24,16+b.p*.1))/4)*4;
+const H=b=>148+(b.id*37%12)*5;
+const BAND='linear-gradient(transparent 9%,#e8b923 9% 11%,transparent 11% 87%,#e8b923 87% 89%,transparent 89%)';
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function st(b,h){return `width:${W(b)}px;height:${h}px;background-color:${b.c};background-image:${BAND};color:${b.tc};font-family:${FONTS[b.f][0]};font-size:${FONTS[b.f][1]}px`}
+function render(){
+const box=$('shelf');box.innerHTML='';const cs=getComputedStyle(box);const max=(box.clientWidth||680)-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-24;let row,used=0;
+const mk=()=>{row=document.createElement('div');row.className='row';box.appendChild(row);used=0};mk();
+books.forEach(b=>{const w=W(b);if(used+w+4>max&&used>0)mk();used+=w+4;
+const e=document.createElement('button');e.className='book'+(b.done?' done':'');e.style.cssText=st(b,H(b));
+e.innerHTML=`<span>${esc(b.t)}</span>`+(!b.done&&b.r?`<i class="prog" style="height:${Math.round(b.r/b.p*20)*5}%"></i>`:'');
+e.title=b.t;e.onclick=()=>open(b.id);row.appendChild(e)});
+const d=books.filter(b=>b.done).length;$('cnt').textContent=`${d}/${books.length} DONE`;$('fill').style.width=(books.length?d/books.length*100:0)+'%';save()}
+function open(id){cur=books.find(b=>b.id==id);fill();$('dlg').showModal()}
+function fill(){const b=cur;$('t').value=b.t;$('a').value=b.a;$('p').value=b.p;$('f').value=b.f;$('c').value=b.c;$('tc').value=b.tc;
+$('r').max=b.p;$('r').value=b.r;$('rv').textContent=b.r+' / '+b.p;
+const cv=$('cov');cv.className='cover'+(b.done?' done':'');cv.style.backgroundImage=b.img?`url(${b.img})`:'';cv.textContent=b.img?'':'TAP: ADD COVER';
+$('fin').textContent=b.done?'REOPEN':'FINISH';
+$('pv').innerHTML=`<div class="book ${b.done?'done':''}" style="${st(b,H(b)*.5)};cursor:default"><span style="font-size:${Math.min(FONTS[b.f][1],12)}px">${esc(b.t)}</span></div>`}
+function upd(){const b=cur;b.t=$('t').value;b.a=$('a').value;b.p=Math.max(20,+$('p').value||20);b.f=$('f').value;b.c=$('c').value;b.tc=$('tc').value;b.r=Math.min(+$('r').value,b.p);if(b.done)b.r=b.p;fill();render()}
+['t','a','p','f','c','tc','r'].forEach(i=>$(i).addEventListener('input',upd));
+$('cov').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+const c=document.createElement('canvas');c.width=40;c.height=60;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+const s=Math.max(40/im.width,60/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(40-w)/2,(60-h)/2,w,h);
+const d=x.getImageData(0,0,40,60),a=d.data;for(let i=0;i<a.length;i+=4)for(let k=0;k<3;k++)a[i+k]=Math.round(a[i+k]/64)*64;
+x.putImageData(d,0,0);cur.img=c.toDataURL();fill();render()};im.src=rd.result};rd.readAsDataURL(f)};
+$('fin').onclick=()=>{cur.done=cur.done?0:1;if(cur.done){cur.r=cur.p;const p=$('pop');p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}fill();render()};
+$('del').onclick=()=>{books=books.filter(b=>b!==cur);$('dlg').close();render()};
+$('close').onclick=()=>$('dlg').close();
+$('add').onclick=()=>{const b={id:Date.now()%100000,t:"New book",a:"",p:300,r:0,c:"#8a4b3a",tc:"#fff3dc",f:"Pixelify"};books.push(b);render();open(b.id)};
+addEventListener('resize',render);render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
